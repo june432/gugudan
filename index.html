@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구구단 게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">×</span>
+        <h1>구구단 게임</h1>
+      </div>
+      <button id="soundToggle" class="icon-btn" type="button" aria-label="효과음 켜기/끄기" title="효과음 켜기/끄기">
+        <span id="soundIcon" aria-hidden="true">🔊</span>
+      </button>
+    </header>
+
+    <main class="card-container">
+      <!-- 시작 화면 -->
+      <section id="homeScreen" class="screen active" aria-label="게임 설정">
+        <div class="hero-copy">
+          <h2>빠르고 재미있게 구구단 마스터!</h2>
+          <p>원하는 단과 모드를 고르고 바로 시작해 보세요.</p>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-header">
+            <span class="setting-label">구구단 선택</span>
+            <button id="selectAllTablesBtn" class="text-btn" type="button">전체 선택</button>
+          </div>
+          <div id="tableGrid" class="table-grid" role="group" aria-label="출제할 단 선택">
+            <!-- JS에서 2~9단 버튼 생성 -->
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">게임 모드</span>
+          <div class="mode-grid" role="radiogroup" aria-label="게임 모드 선택">
+            <button class="mode-card selected" type="button" data-mode="timeAttack" aria-pressed="true">
+              <span class="mode-title">⏱️ 타임 어택</span>
+              <span class="mode-desc">60초 동안 최고 점수 도전</span>
+            </button>
+            <button class="mode-card" type="button" data-mode="challenge10" aria-pressed="false">
+              <span class="mode-title">🎯 10문제 챌린지</span>
+              <span class="mode-desc">10문제를 정확하고 빠르게</span>
+            </button>
+            <button class="mode-card" type="button" data-mode="practice" aria-pressed="false">
+              <span class="mode-title">♾️ 무한 연습</span>
+              <span class="mode-desc">시간 제한 없이 자유롭게</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="best-record-bar" id="bestRecordBar">
+          <span>🏆 최고 점수 (타임 어택)</span>
+          <strong id="bestScoreValue">0점</strong>
+        </div>
+
+        <button id="startBtn" class="primary-btn" type="button">게임 시작</button>
+      </section>
+
+      <!-- 게임 진행 화면 -->
+      <section id="gameScreen" class="screen" aria-label="게임 진행">
+        <div class="game-top-bar">
+          <button id="quitBtn" class="ghost-btn" type="button">← 나가기</button>
+          <div class="stats-pills">
+            <div class="stat-pill">
+              <span class="stat-label" id="progressLabel">남은 시간</span>
+              <strong id="progressValue">60초</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">점수</span>
+              <strong id="scoreValue">0</strong>
+            </div>
+            <div class="stat-pill combo-pill" id="comboPill">
+              <span class="stat-label">콤보</span>
+              <strong id="comboValue">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" id="progressTrack" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-stage" id="questionStage">
+          <div class="feedback-toast" id="feedbackToast" aria-live="polite"></div>
+          <div class="equation" id="equation" aria-live="polite">
+            <span id="factorA">7</span>
+            <span class="operator">×</span>
+            <span id="factorB">8</span>
+            <span class="operator">=</span>
+            <span class="answer-box" id="answerDisplay">?</span>
+          </div>
+          <p class="helper-hint" id="helperHint">키보드 숫자 입력 후 Enter 또는 아래 패드를 사용하세요</p>
+        </div>
+
+        <form id="answerForm" class="desktop-input-row" autocomplete="off">
+          <input
+            id="answerInput"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="3"
+            placeholder="정답 입력"
+            aria-label="정답 입력"
+          />
+          <button type="submit" class="submit-btn">확인</button>
+        </form>
+
+        <div class="keypad" aria-label="숫자 키패드">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-action" data-key="clear">지우기</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-submit" data-key="submit">확인</button>
+        </div>
+
+        <div id="practiceFinishWrap" class="practice-finish hidden">
+          <button id="finishPracticeBtn" class="secondary-btn" type="button">연습 종료하고 결과 보기</button>
+        </div>
+      </section>
+
+      <!-- 결과 화면 -->
+      <section id="resultScreen" class="screen" aria-label="게임 결과">
+        <div class="result-header">
+          <div class="result-emoji" id="resultEmoji" aria-hidden="true">🎉</div>
+          <h2 id="resultTitle">수고했어요!</h2>
+          <p id="resultSubtitle" class="result-subtitle"></p>
+          <span id="newRecordBadge" class="record-badge hidden">🏆 새 최고 기록 달성!</span>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-stat">
+            <span>최종 점수</span>
+            <strong id="finalScore">0점</strong>
+          </div>
+          <div class="result-stat">
+            <span>정답 수</span>
+            <strong id="finalCorrect">0 / 0</strong>
+          </div>
+          <div class="result-stat">
+            <span>정답률</span>
+            <strong id="finalAccuracy">0%</strong>
+          </div>
+          <div class="result-stat">
+            <span>최대 콤보</span>
+            <strong id="finalMaxCombo">0</strong>
+          </div>
+        </div>
+
+        <div id="wrongListSection" class="wrong-section hidden">
+          <h3>📝 오답 노트</h3>
+          <ul id="wrongList" class="wrong-list"></ul>
+        </div>
+
+        <div class="result-actions">
+          <button id="retryBtn" class="primary-btn" type="button">다시 하기</button>
+          <button id="backHomeBtn" class="secondary-btn" type="button">설정으로</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
